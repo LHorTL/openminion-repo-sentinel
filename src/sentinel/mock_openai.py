@@ -159,6 +159,7 @@ class DeterministicTriageLLMServer:
         self.submit_output_calls += 1
         params = (tool_spec.get("function") or {}).get("parameters") or {}
         props = params.get("properties") or {}
+        required_keys = set(params.get("required") or [])
         args: dict[str, Any] = {}
 
         for key, spec in props.items():
@@ -167,8 +168,18 @@ class DeterministicTriageLLMServer:
                 continue
             enum_vals = spec.get("enum")
             ftype = spec.get("type")
+            any_of = spec.get("anyOf") or []
+            allows_null = any(
+                isinstance(opt, dict) and opt.get("type") == "null" for opt in any_of
+            )
+            if "$ref" in spec and key not in required_keys:
+                continue
             if enum_vals:
                 args[key] = enum_vals[0]
+            elif "default" in spec and spec["default"] is None:
+                args[key] = None
+            elif ftype is None and allows_null:
+                args[key] = None
             elif ftype == "boolean":
                 args[key] = False
             elif ftype in ("integer", "number"):
@@ -177,6 +188,8 @@ class DeterministicTriageLLMServer:
                 args[key] = []
             elif ftype == "object":
                 args[key] = {}
+            elif key in required_keys:
+                args[key] = "ok"
             else:
                 args[key] = "ok"
 
@@ -198,21 +211,14 @@ class DeterministicTriageLLMServer:
             args["satisfied"] = True
         if "next_action" in props and isinstance(props["next_action"], dict):
             enum_vals = props["next_action"].get("enum") or []
-            for preferred in ("respond", "finish", "complete", "none"):
+            for preferred in ("close", "respond", "finish", "complete", "none"):
                 if preferred in enum_vals:
                     args["next_action"] = preferred
                     break
         if "final_answer" in props:
-            # Echo back the most recent synthesized assistant JSON when OpenMinion's final judge asks for it.
-            last_json = ""
-            for msg in reversed(messages):
-                content = str(msg.get("content") or "").strip()
-                if content.startswith("{") and content.endswith("}"):
-                    last_json = content
-                    break
-            args["final_answer"] = last_json or json.dumps(
-                self._synthesize_report(self.observed_results), ensure_ascii=True
-            )
+            # Leave ClosureJudgment.final_answer unset (None) so OpenMinion 0.1.27 preserves
+            # the agent's already-synthesized JSON action output without double-decoding it.
+            args["final_answer"] = None
 
         return self._wrap_choice(
             {
@@ -430,16 +436,26 @@ class DeterministicTriageLLMServer:
         sec_data = results.get("scan_secret_leaks", {})
         qa_data = results.get("check_release_readiness", {})
         handoff_raw = results.get("transfer_to_security_specialist", {})
+        specialist_direct = results.get("audit_dependency_and_secret_context", {})
         specialist_out = (
             handoff_raw.get("output")
             if isinstance(handoff_raw.get("output"), dict)
-            else results.get("audit_dependency_and_secret_context", {})
+            else specialist_direct
         )
+        # OpenMinion 0.1.27's session event depth-cap can replace nested Handoff fields
+        # (depth > 4, e.g. outputs.data.output.dependency_risks[i].severity) with "[TRUNCATED]".
+        # Recover intact dependency_risks from the specialist's direct tool observation when present.
+        raw_dep_risks = list(specialist_out.get("dependency_risks") or [])
+        if any(
+            isinstance(item, dict) and "[TRUNCATED]" in item.values()
+            for item in raw_dep_risks
+        ) and specialist_direct.get("dependency_risks"):
+            raw_dep_risks = list(specialist_direct.get("dependency_risks") or [])
 
         repo_name = str(git_data.get("repo_name") or sec_data.get("repo_name") or "target-repo")
         findings = list(sec_data.get("findings") or [])
         gaps = list(qa_data.get("gaps") or [])
-        dep_risks = list(specialist_out.get("dependency_risks") or [])
+        dep_risks = raw_dep_risks
         specialist_verdict = (
             str(specialist_out.get("verdict"))
             if specialist_out.get("verdict")

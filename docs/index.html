@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OpenMinion 0.1.24 Fix PRs (#862–#864) &amp; RepoTriageSentinel v2.0.0 | Cortensor #5</title>
+    <title>OpenMinion 0.1.27 Merged PRs (#862–#864) &amp; RepoTriageSentinel v2.0.0 | Cortensor #5</title>
     <meta
       name="description"
-      content="3 source-accepted upstream Fix PRs on OpenMinion/openminion (#862, #863, #864) plus RepoTriageSentinel v2.0.0: OpenMinion 0.1.24 runtime-backed offline deterministic triage harness for Cortensor Hackathon #5."
+      content="3 merged upstream Fix PRs on OpenMinion/openminion (#862, #863, #864, shipped on PyPI in v0.1.25-0.1.27) plus RepoTriageSentinel v2.0.0 verified live on openminion==0.1.27 for Cortensor Hackathon #5."
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -18,11 +18,11 @@
           <div class="brand-accent-bar" aria-hidden="true"></div>
           <div>
             <h1 class="brand-title">
-              OpenMinion Fix PRs &amp; RepoTriageSentinel
-              <span class="badge badge-accent mono">openminion==0.1.24 · v2.0.0</span>
+              OpenMinion Merged PRs &amp; RepoTriageSentinel
+              <span class="badge badge-accent mono">openminion==0.1.27 · v2.0.0</span>
             </h1>
             <p class="brand-sub">
-              3 Source-Accepted Upstream Fix PRs (#862–#864) + Runtime-Backed Multi-Agent Triage Harness · Cortensor Hackathon #5
+              3 Merged Upstream Fix PRs (#862–#864, PyPI v0.1.25–0.1.27) + Live-Verified Multi-Agent Git Triage Harness · Cortensor Hackathon #5
             </p>
           </div>
         </div>
@@ -30,11 +30,19 @@
         <div class="topbar-links">
           <a
             class="btn"
+            href="https://github.com/LHorTL/openminion-repo-sentinel/blob/main/examples/live_run_0_1_27/README.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            0.1.27 Live Evidence
+          </a>
+          <a
+            class="btn"
             href="https://github.com/LHorTL/openminion-repo-sentinel/blob/main/SDK_FEEDBACK_REPORT.md"
             target="_blank"
             rel="noopener noreferrer"
           >
-            SDK Feedback Report
+            SDK Field Report
           </a>
           <a
             class="btn"
@@ -55,42 +63,42 @@
         </div>
       </header>
 
-      <!-- Unified Hairline KPI Strip (Upstream Fix PRs First) -->
+      <!-- Unified Hairline KPI Strip -->
       <section class="kpi-grid" aria-label="Verification Metrics">
         <div class="kpi-cell">
           <div class="kpi-label">Upstream OpenMinion PRs</div>
-          <div class="kpi-value">3 / 3 Accepted</div>
-          <div class="kpi-sub">#862 · #863 · #864 (@wireindevice · 18/18 CI)</div>
+          <div class="kpi-value">3 / 3 MERGED</div>
+          <div class="kpi-sub">#862 · #863 · #864 · shipped in PyPI v0.1.25–0.1.27</div>
         </div>
         <div class="kpi-cell">
-          <div class="kpi-label">SDK Audit &amp; Patches</div>
-          <div class="kpi-value">7 Bugs · 5 Patches</div>
-          <div class="kpi-sub">git apply --check + py_compile verified</div>
+          <div class="kpi-label">Live LLM Run (0.1.27)</div>
+          <div class="kpi-value">20 Calls · 27s</div>
+          <div class="kpi-sub">gemini-2.5-flash · 56 stream events · 5 tools</div>
         </div>
         <div class="kpi-cell">
           <div class="kpi-label">Automated E2E Suite</div>
-          <div class="kpi-value">11 / 11 PASS</div>
-          <div class="kpi-sub">unittest · OpenMinion 0.1.24 runtime-backed</div>
+          <div class="kpi-value">12 / 12 PASS</div>
+          <div class="kpi-sub">unittest · openminion==0.1.27 runtime-backed</div>
         </div>
         <div class="kpi-cell">
-          <div class="kpi-label">Demo &amp; Inference Mode</div>
-          <div class="kpi-value">Offline + BYOK</div>
-          <div class="kpi-sub">Deterministic harness · CORTENSOR_API_KEY ready</div>
+          <div class="kpi-label">SDK Audit &amp; Patches</div>
+          <div class="kpi-value">10 Findings · 5 Patches</div>
+          <div class="kpi-sub">3 shipped upstream + 3 new 0.1.27 live notes</div>
         </div>
       </section>
 
-      <!-- SECTION 1 (FIRST FOLD): 3 Accepted Upstream Fix PRs & Verified SDK Patch Archive -->
+      <!-- SECTION 1: 3 MERGED Upstream Fix PRs & Verified SDK Patch Archive -->
       <section class="section-block" aria-labelledby="sec-upstream-prs">
         <div class="section-header">
           <div>
             <h2 id="sec-upstream-prs" class="section-title">
-              1. Accepted Upstream Fix PRs on OpenMinion/openminion &amp; SDK Patch Archive
+              1. Merged Upstream Fix PRs on OpenMinion/openminion (PyPI v0.1.25–0.1.27)
             </h2>
             <p class="section-sub">
-              Targeting the <strong>Bug Report / Fix PR Bonus</strong>: 3 source-verified root-cause fixes on <code>openminion==0.1.24</code> — PRs <code>#862</code>, <code>#863</code>, and <code>#864</code> are all <code>Source accepted</code> by <code>@wireindevice</code> with <code>18/18</code> CI checks green.
+              Three root-cause fixes discovered while building RepoTriageSentinel: PRs <code>#862</code>, <code>#863</code>, and <code>#864</code> are all <strong>MERGED</strong> into <code>OpenMinion/openminion</code> and published on PyPI starting in <a href="https://github.com/OpenMinion/openminion/releases/tag/v0.1.25" target="_blank" rel="noopener noreferrer">v0.1.25</a> through <a href="https://github.com/OpenMinion/openminion/releases/tag/v0.1.27" target="_blank" rel="noopener noreferrer">v0.1.27</a>.
             </p>
           </div>
-          <span class="badge badge-ok">3 / 3 SOURCE ACCEPTED · 18/18 CI</span>
+          <span class="badge badge-ok">3 / 3 MERGED · PYPI v0.1.25–0.1.27</span>
         </div>
 
         <div class="table-wrap">
@@ -101,7 +109,7 @@
                 <th>Severity</th>
                 <th>Upstream Status</th>
                 <th>Target Module</th>
-                <th>Upstream Tests</th>
+                <th>Commit / Tests</th>
                 <th>Root-Cause Fix Summary</th>
               </tr>
             </thead>
@@ -114,11 +122,11 @@
                   · Patch 0001
                 </td>
                 <td><span class="badge badge-err">S-TIER · CORTENSOR</span></td>
-                <td><span class="badge badge-ok">Source accepted · 18/18 CI</span></td>
+                <td><span class="badge badge-ok">MERGED · PyPI v0.1.25–0.1.27</span></td>
                 <td><code>cortensor/adapter.py</code></td>
-                <td class="mono">169 passed</td>
+                <td class="mono">836ecccb · 169 pass</td>
                 <td class="wrap-cell">
-                  Replaces hardcoded <code>fallback_enabled=False</code> (:470) with <code>supports_fallback_tool_calling()</code> so Cortensor <code>/api/v2/completions</code> tool calls parse; restores <code>http_client</code> reuse (:261–279).
+                  Replaced hardcoded <code>fallback_enabled=False</code> with <code>supports_fallback_tool_calling()</code> so Cortensor <code>/api/v2/completions</code> tool calls parse; restored <code>http_client</code> reuse. Cited in official <code>v0.1.25</code> release notes.
                 </td>
               </tr>
               <tr>
@@ -129,11 +137,11 @@
                   · Patch 0003
                 </td>
                 <td><span class="badge badge-warn">A-TIER · WINDOWS</span></td>
-                <td><span class="badge badge-ok">Source accepted · 18/18 CI</span></td>
+                <td><span class="badge badge-ok">MERGED · PyPI v0.1.25–0.1.27</span></td>
                 <td><code>policy/diagnostics/security.py</code></td>
-                <td class="mono">48 passed</td>
+                <td class="mono">4b701c32 · 48 pass</td>
                 <td class="wrap-cell">
-                  Skips POSIX <code>stat.S_IWOTH</code> checks on Windows (<code>os.name == "nt"</code>), eliminating 3 false-positive world-writable <code>openminion doctor</code> warnings.
+                  Skips POSIX <code>stat.S_IWOTH</code> checks on Windows (<code>os.name == "nt"</code>), removing 3 false-positive world-writable <code>openminion doctor</code> warnings.
                 </td>
               </tr>
               <tr>
@@ -144,11 +152,11 @@
                   · Patch 0004
                 </td>
                 <td><span class="badge badge-warn">A-TIER · CONFIG DX</span></td>
-                <td><span class="badge badge-ok">Source accepted · 18/18 CI</span></td>
+                <td><span class="badge badge-ok">MERGED · PyPI v0.1.25–0.1.27</span></td>
                 <td><code>base/config/core.py</code></td>
-                <td class="mono">85 passed</td>
+                <td class="mono">13ba201c · 85 pass</td>
                 <td class="wrap-cell">
-                  Defaults <code>AgentProfileConfig.default_channel</code> to <code>"console"</code>, preventing turn-1 <code>inbound authenticity denied</code> under programmatic <code>APIRuntime.from_config()</code>.
+                  Defaults <code>AgentProfileConfig.default_channel</code> to <code>"console"</code>, fixing turn-1 <code>inbound authenticity denied</code> under programmatic <code>APIRuntime.from_config()</code>.
                 </td>
               </tr>
               <tr>
@@ -158,11 +166,11 @@
                   </a>
                 </td>
                 <td><span class="badge badge-err">S-TIER · SDK CORE</span></td>
-                <td><span class="badge badge-neutral">Patch archive · git apply OK</span></td>
+                <td><span class="badge badge-neutral">Dedup fixed in 0.1.27 · Archived</span></td>
                 <td><code>api/agent.py, handoff.py</code></td>
-                <td class="mono">Repro in suite</td>
+                <td class="mono">Verified in suite</td>
                 <td class="wrap-cell">
-                  Fails fast when shared-runtime Handoff targets declare temp <code>@tool</code>s and forwards <code>approval_callback</code>, <code>timeout_seconds</code>, <code>cancel_event</code>, and <code>on_delta</code>.
+                  Same-thread shared <code>@tool</code> dedup landed in <code>0.1.27</code>; patch also documents cross-thread shared-runtime isolation and forwarding <code>approval_callback</code>, <code>timeout_seconds</code>, and <code>on_delta</code>.
                 </td>
               </tr>
               <tr>
@@ -172,11 +180,11 @@
                   </a>
                 </td>
                 <td><span class="badge badge-neutral">A-TIER · TYPED API</span></td>
-                <td><span class="badge badge-neutral">Patch archive · git apply OK</span></td>
+                <td><span class="badge badge-neutral">Active in 0.1.27 · Archived</span></td>
                 <td><code>api/agent.py</code></td>
                 <td class="mono">Repro in suite</td>
                 <td class="wrap-cell">
-                  Raises typed <code>AgentApprovalRequiredError</code> before <code>_coerce_output()</code> whenever a structured-output turn pauses on policy confirmation/denial.
+                  Raises typed <code>AgentApprovalRequiredError</code> before <code>_coerce_output()</code> whenever a structured-output turn stops on policy denial or confirmation.
                 </td>
               </tr>
             </tbody>
@@ -184,24 +192,26 @@
         </div>
       </section>
 
-      <!-- SECTION 2: RepoTriageSentinel Offline Deterministic Demo Harness & Runtime Pipeline -->
+      <!-- SECTION 2: RepoTriageSentinel Live 0.1.27 Verification & Runtime Pipeline -->
       <section class="section-block" aria-labelledby="sec-harness">
         <div class="section-header">
           <div>
             <h2 id="sec-harness" class="section-title">
-              2. RepoTriageSentinel v2.0.0 — Offline Deterministic Demo Harness &amp; Runtime Pipeline
+              2. RepoTriageSentinel v2.0.0 — Live 0.1.27 Verification &amp; Runtime Pipeline
             </h2>
             <p class="section-sub">
-              <strong>OpenMinion 0.1.24 runtime-backed; offline deterministic demo harness.</strong> Exercises programmatic <code>APIRuntime</code>, <code>run_stream()</code>, peer <code>Handoff</code>, bounded <code>subagent()</code>, and <code>MemoryBundle</code> persistence locally; live Cortensor Portal / Router endpoints are supported via <code>CORTENSOR_API_KEY</code>.
+              <strong>Verified on unmodified <code>openminion==0.1.27</code> in both live LLM mode and offline deterministic mode.</strong> Exercises programmatic <code>APIRuntime</code>, <code>run_stream()</code>, peer <code>Handoff</code>, bounded <code>subagent()</code>, and <code>MemoryBundle</code> persistence; live endpoints work via <code>CORTENSOR_API_KEY</code> or <code>GEMINI_API_KEY</code>.
             </p>
           </div>
-          <span class="badge badge-accent">RUNTIME-BACKED · OFFLINE DEMO</span>
+          <span class="badge badge-accent">0.1.27 LIVE + OFFLINE VERIFIED</span>
         </div>
 
         <div class="disclosure-strip" role="note">
-          <span class="badge badge-neutral mono">EXECUTION MODE</span>
+          <span class="badge badge-ok mono">EXECUTION PROOF</span>
           <span>
-            Bundled 78s video &amp; <code>11/11</code> tests execute the unmodified <code>openminion==0.1.24</code> runtime against a local deterministic OpenAI-compatible server (<code>--demo-local</code>) so judges can verify every flow with zero API keys. Set <code>CORTENSOR_API_KEY</code> to target live Cortensor endpoints.
+            Live run on <code>openminion==0.1.27</code> (<code>gemini-2.5-flash</code>, <code>2026-12-17T14:17Z</code>, <code>20</code> HTTP 200 calls, <code>27s</code>) is archived in
+            <a href="https://github.com/LHorTL/openminion-repo-sentinel/tree/main/examples/live_run_0_1_27" target="_blank" rel="noopener noreferrer"><code>examples/live_run_0_1_27/</code></a>.
+            The 78s HD walkthrough video and <code>12/12</code> test suite run offline against the bundled deterministic harness (<code>--demo-local</code>) so judges can verify everything with zero API keys.
           </span>
         </div>
 
@@ -222,7 +232,7 @@
                 </span>
                 <span class="poster-title">Click to Play 78s HD Walkthrough</span>
                 <span class="poster-sub mono">
-                  OpenMinion 0.1.24 Runtime · Offline Deterministic Demo Harness · 11/11 Tests PASS
+                  OpenMinion Runtime · Offline Deterministic Demo + 0.1.27 Live Run Archived
                 </span>
               </button>
             </div>
@@ -244,7 +254,7 @@
               <div>
                 <div class="step-title">Programmatic Runtime &amp; MemoryBundle Load</div>
                 <div class="step-desc">
-                  Initializes <code>OpenMinionConfig.from_dict()</code> + <code>APIRuntime.from_config()</code> (zero CLI shell-out) and imports prior baseline snapshots via <code>load_bundle()</code> / <code>import_bundle()</code>.
+                  Boots <code>OpenMinionConfig.from_dict()</code> + <code>APIRuntime.from_config()</code> (now using our merged PR <code>#864</code> default channel) and imports prior snapshots via <code>load_bundle()</code> / <code>import_bundle()</code>.
                 </div>
               </div>
             </div>
@@ -262,7 +272,7 @@
               <div>
                 <div class="step-title">Peer Handoff &amp; Bounded Subagent</div>
                 <div class="step-desc">
-                  Delegates deep <code>.env</code>/key/Dockerfile <code>:latest</code> audits to isolated peer <code>security_specialist</code> (<code>SecurityAuditVerdict</code>) and generates <code>ReleaseBrief</code> via <code>subagent()</code>.
+                  Delegates deep <code>.env</code>/key/Dockerfile <code>:latest</code> checks to isolated peer <code>security_specialist</code> (<code>SecurityAuditVerdict</code>) and drafts <code>ReleaseBrief</code> via <code>subagent()</code>.
                 </div>
               </div>
             </div>
@@ -271,7 +281,7 @@
               <div>
                 <div class="step-title">Approval-Gated Write &amp; Cross-Run Diff</div>
                 <div class="step-desc">
-                  Guards <code>write_triage_report</code> (<code>dangerous=True</code>) behind <code>approval_callback</code> + <code>scoped_write_root()</code> traversal containment, then exports <code>triage_memory_bundle.json</code>.
+                  Guards <code>write_triage_report</code> (<code>dangerous=True</code>) behind <code>approval_callback</code> + <code>scoped_write_root()</code> traversal containment, then persists <code>triage_memory_bundle.json</code>.
                 </div>
               </div>
             </div>
@@ -279,16 +289,16 @@
         </div>
       </section>
 
-      <!-- SECTION 3: Interactive Cross-Run Regression & Quick-Start Explorer -->
+      <!-- SECTION 3: Interactive Live Evidence, Cross-Run Diff & Quick Start -->
       <section class="section-block" aria-labelledby="sec-diff">
         <div class="section-header">
           <div>
-            <h2 id="sec-diff" class="section-title">3. Cross-Run MemoryBundle Diffing &amp; Quick Start</h2>
+            <h2 id="sec-diff" class="section-title">3. Live 0.1.27 Evidence, Cross-Run Diff &amp; Quick Start</h2>
             <p class="section-sub">
-              Toggle Run #1 vs Run #2 triage snapshots to inspect deterministic cross-run regression tracking via <code>triage_memory_bundle.json</code>.
+              Inspect the sanitized <code>openminion==0.1.27</code> live Gemini run alongside offline Run #1 vs Run #2 regression snapshots.
             </p>
           </div>
-          <span class="badge badge-accent">OFFLINE HARNESS + BYOK CORTENSOR</span>
+          <span class="badge badge-accent">LIVE 0.1.27 + OFFLINE HARNESS</span>
         </div>
 
         <div class="grid-2">
@@ -299,9 +309,18 @@
                 class="tab-btn active"
                 role="tab"
                 aria-selected="true"
+                data-triage-tab="live"
+              >
+                Live Run · 0.1.27 Gemini
+              </button>
+              <button
+                type="button"
+                class="tab-btn"
+                role="tab"
+                aria-selected="false"
                 data-triage-tab="run1"
               >
-                Run #1 · Baseline CRITICAL
+                Demo #1 · CRITICAL
               </button>
               <button
                 type="button"
@@ -310,11 +329,35 @@
                 aria-selected="false"
                 data-triage-tab="run2"
               >
-                Run #2 · Post-Fix IMPROVED
+                Demo #2 · IMPROVED
               </button>
             </div>
 
-            <div id="panel-run1" class="triage-panel active" role="tabpanel">
+            <div id="panel-live" class="triage-panel active" role="tabpanel">
+              <div class="verdict-strip is-ok">
+                <strong>Live 0.1.27 Verdict: LOW (Release Ready)</strong>
+                <span class="mono">gemini-2.5-flash · 20 calls · 27s</span>
+              </div>
+              <pre class="code-box">{
+  "openminion_version": "0.1.27",
+  "provider_preset": "gemini",
+  "model": "gemini-2.5-flash",
+  "run_id": "62dd14c9bd1242b7b2d76da18086ba5c",
+  "release_ready": true,
+  "risk_level": "LOW",
+  "security_specialist_verdict": "CLEAR",
+  "subagent_context_id": "subagent-26b7186817d9",
+  "stream_events_count": 56,
+  "completed_tools_streamed": [
+    "inspect_git_repo", "scan_secret_leaks", "check_release_readiness",
+    "transfer_to_security_specialist", "write_triage_report"
+  ],
+  "approvals": [["transfer_to_security_specialist", true], ["write_triage_report", true]],
+  "memory_bundle": "memory_bundle.v1 (1 snapshot saved)"
+}</pre>
+            </div>
+
+            <div id="panel-run1" class="triage-panel" role="tabpanel">
               <div class="verdict-strip is-err">
                 <strong>Verdict: CRITICAL (Release Blocked)</strong>
                 <span class="mono">trend: "baseline" · 2 findings</span>
@@ -359,19 +402,24 @@
 
           <div>
             <div class="cli-header">
-              <span class="cli-label">Run Offline Deterministic Harness or BYOK Cortensor Endpoint</span>
+              <span class="cli-label">Run Tests, Offline Harness, or Live LLM on openminion==0.1.27</span>
               <button type="button" class="btn btn-sm" id="btnCopyCli">Copy Commands</button>
             </div>
-            <pre id="cliSnippet" class="code-box"># 1. Install &amp; run all 11 tests (offline harness)
+            <pre id="cliSnippet" class="code-box"># 1. Install on openminion==0.1.27 &amp; run all 12 tests
 pip install -e .
 PYTHONPATH=src python -m unittest discover -s tests -v
 
 # 2. Offline deterministic demo (zero API key)
 repo-sentinel . --demo-local --state-dir ./.sentinel-state --stream
 
-# 3. Optional BYOK live Cortensor Portal run
+# 3. Live run via Cortensor Portal or Gemini (BYOK via env)
 export CORTENSOR_API_KEY="&lt;your-key&gt;"
 repo-sentinel . --provider cortensor-portal --model oss-20b \
+  --state-dir ./.sentinel-state --report-out ./triage.md \
+  --auto-approve --stream
+
+export GEMINI_API_KEY="&lt;your-key&gt;"
+repo-sentinel . --provider gemini --model gemini-2.5-flash \
   --state-dir ./.sentinel-state --report-out ./triage.md \
   --auto-approve --stream</pre>
           </div>
@@ -380,7 +428,7 @@ repo-sentinel . --provider cortensor-portal --model oss-20b \
 
       <footer class="footer">
         <div>
-          <strong>OpenMinion Fix PRs &amp; RepoTriageSentinel v2.0.0</strong> — Cortensor Hackathon #5 · OpenMinion 0.1.24 Runtime-Backed · MIT License
+          <strong>OpenMinion Merged PRs &amp; RepoTriageSentinel v2.0.0</strong> — Cortensor Hackathon #5 · Verified on openminion==0.1.27 · MIT License
         </div>
         <div class="mono">
           <a href="https://github.com/LHorTL/openminion-repo-sentinel" target="_blank" rel="noopener noreferrer">Repo</a> ·

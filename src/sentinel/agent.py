@@ -1,4 +1,4 @@
-"""RepoTriageSentinel — OpenMinion 0.1.24 Python SDK release-readiness & security triage agent."""
+"""RepoTriageSentinel — OpenMinion 0.1.27 Python SDK release-readiness & security triage agent."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+import openminion
 from openminion import (
     APIRuntime,
     Agent,
@@ -42,15 +43,46 @@ from sentinel.tools import (
 
 SENTINEL_INSTRUCTIONS = """You are RepoTriageSentinel, a strict open-source release QA and security auditor.
 1. Always call inspect_git_repo, scan_secret_leaks, and check_release_readiness on the target repository path.
-2. Always delegate deep dependency and secret-context review via transfer_to_security_specialist.
+2. Always delegate deep dependency and secret-context review via transfer_to_security_specialist (passing the exact repository path).
 3. If an output report path is requested, call write_triage_report after analyzing all evidence.
-4. Return ONLY a valid JSON object matching ReleaseTriageReport."""
+4. Never echo raw secret values.
+5. Return a response starting with the header line `TRIAGE_JSON:` followed by one valid JSON object matching ReleaseTriageReport:
+TRIAGE_JSON:
+{
+  "repo_name": "<directory name>",
+  "release_ready": true,
+  "risk_level": "LOW",
+  "secret_findings": [{"file": "...", "line": 1, "rule": "...", "context_hint": "..."}],
+  "checklist_gaps": ["..."],
+  "dependency_risks": [{"manifest": "...", "issue": "...", "severity": "LOW"}],
+  "security_specialist_verdict": "CLEAR",
+  "recommended_actions": ["..."],
+  "summary": "<one-paragraph executive verdict>"
+}
+Allowed enum values: risk_level in ("LOW","MEDIUM","HIGH","CRITICAL"); dependency_risks[].severity in ("LOW","MEDIUM","HIGH"); security_specialist_verdict in ("CLEAR","REVIEW_REQUIRED","BLOCK_RELEASE",null)."""
 
 SECURITY_SPECIALIST_INSTRUCTIONS = """You are a focused security reviewer specialist.
-Call audit_dependency_and_secret_context on the requested repository path and return ONLY a valid JSON object matching SecurityAuditVerdict."""
+Call audit_dependency_and_secret_context on the requested repository path and return a response starting with `SECURITY_VERDICT_JSON:` followed by one valid JSON object matching SecurityAuditVerdict:
+SECURITY_VERDICT_JSON:
+{
+  "specialist_name": "security_specialist",
+  "files_reviewed": 0,
+  "committed_env_files": [],
+  "dependency_risks": [{"manifest": "...", "issue": "...", "severity": "LOW"}],
+  "verdict": "CLEAR",
+  "notes": "<concise rationale>"
+}
+Allowed enum values: verdict in ("CLEAR","REVIEW_REQUIRED","BLOCK_RELEASE"); severity in ("LOW","MEDIUM","HIGH")."""
 
 RELEASE_BRIEF_INSTRUCTIONS = """You are a bounded release-brief subagent.
-Call summarize_recent_changes on the target repository path and return ONLY a valid JSON object matching ReleaseBrief."""
+Call summarize_recent_changes on the target repository path and return a response starting with `RELEASE_BRIEF_JSON:` followed by one valid JSON object matching ReleaseBrief:
+RELEASE_BRIEF_JSON:
+{
+  "repo_name": "<directory name>",
+  "recent_commit_count": 0,
+  "change_highlights": ["..."],
+  "release_recommendation": "<one-sentence recommendation>"
+}"""
 
 
 @dataclass(frozen=True)
@@ -105,6 +137,13 @@ PROVIDER_PRESETS: dict[str, ProviderPreset] = {
         api_key_env="ANTHROPIC_API_KEY",
         default_timeout_seconds=120,
     ),
+    "gemini": ProviderPreset(
+        runtime_provider="openai",
+        default_model="gemini-2.5-flash",
+        default_base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        api_key_env="GEMINI_API_KEY",
+        default_timeout_seconds=180,
+    ),
 }
 
 
@@ -120,8 +159,8 @@ def build_runtime_config(
 ) -> tuple[OpenMinionConfig, int]:
     """Programmatically build an OpenMinionConfig without shelling out to `openminion config init`.
 
-    Sets `default_channel="console"` explicitly to work around OpenMinion 0.1.24's
-    `AgentProfileConfig.default_channel=""` bug under `APIRuntime.from_config(...)`.
+    Since upstream PR #864 (merged in openminion v0.1.25+), `AgentProfileConfig.default_channel`
+    defaults to `"console"`; we still set `"console"` explicitly for clarity and 0.1.24 compatibility.
     """
     preset = PROVIDER_PRESETS.get(provider, PROVIDER_PRESETS["openai"])
     runtime_provider = preset.runtime_provider
@@ -259,9 +298,9 @@ def run_repo_triage(
             posture = rt.runtime_posture()
             inventory = rt.tool_inventory_report(readiness=True)
 
-            # OpenMinion 0.1.24 executes Handoff delegate tools on a worker thread while the
-            # parent holds ToolRegistry.temporary_registration_scope(), so a Handoff target
-            # with decorated @tool functions must use its own dedicated APIRuntime instance.
+            # OpenMinion executes Handoff delegate tools on a worker thread while the parent
+            # holds ToolRegistry.temporary_registration_scope(), so a Handoff target with
+            # decorated @tool functions uses its own dedicated APIRuntime instance.
             handoffs_list: list[Handoff] = []
             if enable_handoff:
                 peer_state_dir = work_dir / "peer_security"
@@ -313,7 +352,19 @@ def run_repo_triage(
                 session_id=session_id,
             )
 
-            prompt_parts = [f"Audit repository at path: {resolved_repo}"]
+            prompt_parts = [
+                f"Audit repository at path: {resolved_repo}",
+                "Run inspect_git_repo, scan_secret_leaks, check_release_readiness"
+                + (", transfer_to_security_specialist" if enable_handoff else "")
+                + (", and write_triage_report" if resolved_report_out else "")
+                + " immediately without asking for clarification.",
+                'Format the final reply starting with the line TRIAGE_JSON: followed by one JSON object '
+                'with keys: repo_name (str), release_ready (bool), risk_level ("LOW"|"MEDIUM"|"HIGH"|"CRITICAL"), '
+                'secret_findings (array of objects or []), checklist_gaps (array of strings or []), '
+                'dependency_risks (array of {manifest,issue,severity} objects or []), '
+                'security_specialist_verdict ("CLEAR"|"REVIEW_REQUIRED"|"BLOCK_RELEASE"|null), '
+                'recommended_actions (array of strings), summary (str).',
+            ]
             if previous_snapshot is not None:
                 prompt_parts.append(
                     "Prior baseline snapshot from MemoryBundle: "
@@ -358,7 +409,9 @@ def run_repo_triage(
                     timeout_seconds=min(effective_timeout, 120),
                 )
                 brief_res = brief_child.run(
-                    f"Draft an executive release brief for repository: {resolved_repo}",
+                    f"Run summarize_recent_changes on {resolved_repo} immediately and format the final reply "
+                    "starting with RELEASE_BRIEF_JSON: followed by one JSON object with keys "
+                    "repo_name, recent_commit_count, change_highlights, release_recommendation.",
                     timeout_seconds=min(effective_timeout, 120),
                 )
                 subagent_executed = True
@@ -385,9 +438,11 @@ def run_repo_triage(
             )
 
             diagnostics = {
+                "openminion_version": getattr(openminion, "__version__", "unknown"),
                 "runtime_mode": posture.get("runtime_mode"),
                 "brain_bridge_active": posture.get("brain_bridge_active"),
                 "provider_preset": effective_provider,
+                "model": effective_model or PROVIDER_PRESETS.get(effective_provider, PROVIDER_PRESETS["openai"]).default_model,
                 "timeout_seconds": effective_timeout,
                 "builtin_tool_count": len(inventory),
                 "registered_custom_tools": [
@@ -426,7 +481,7 @@ def run_repo_triage(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="repo-sentinel",
-        description="OpenMinion 0.1.24 release readiness & secret-leak triage agent.",
+        description="OpenMinion 0.1.27 release readiness & secret-leak triage agent.",
     )
     parser.add_argument("repo_path", help="Local path to the repository to audit")
     parser.add_argument(

@@ -1,4 +1,4 @@
-"""Comprehensive E2E tests exercising OpenMinion 0.1.24 SDK building blocks & bug reproducers."""
+"""Comprehensive E2E tests exercising OpenMinion 0.1.27 SDK building blocks & merged PR regressions."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import unittest
 from contextlib import ExitStack
 from pathlib import Path
 
+import openminion
 from openminion import (
     APIRuntime,
     Agent,
@@ -286,8 +287,8 @@ class TestRepoTriageSentinel(unittest.TestCase):
                 self.assertTrue(ok_json["written"])
                 self.assertTrue((workspace / "reports" / "ok.md").is_file())
 
-    def test_repro_cortensor_provider_fallback_tool_call_bug(self) -> None:
-        """Repro Finding #1 (S-Tier): CortensorProvider drops /api/v2/completions fallback tool calls."""
+    def test_verify_pr862_cortensor_provider_fallback_tool_call_fix(self) -> None:
+        """Verify our merged upstream PR #862 (v0.1.25–0.1.27): CortensorProvider parses /api/v2/completions fallback tool calls."""
         cp = CortensorProvider()
         req = LLMRequest(
             messages=[Message(role="user", content="inspect repo")],
@@ -334,15 +335,17 @@ class TestRepoTriageSentinel(unittest.TestCase):
             fallback_model="gpt-oss-20b",
             behavior_profile=bp,
         )
-        # Bug in openminion==0.1.24 (cortensor/adapter.py:470): fallback_enabled=False drops choice.text.
-        self.assertEqual(parsed["tool_calls"], [])
-        self.assertIn(
+        # Fixed in openminion>=0.1.25 via our merged upstream PR #862.
+        self.assertEqual(len(parsed["tool_calls"]), 1)
+        self.assertEqual(parsed["tool_calls"][0].name, "inspect_git_repo")
+        self.assertEqual(parsed["tool_calls"][0].arguments, {"repo_path": "."})
+        self.assertNotIn(
             "choice.text",
             parsed["tool_call_normalization"].get("tool_call_skipped_fallback_sources", []),
         )
 
-    def test_repro_handoff_shared_tool_collision(self) -> None:
-        """Repro Finding #2 (S-Tier): Nested agent sharing a @tool on the same APIRuntime crashes."""
+    def test_verify_shared_tool_dedup_on_same_runtime(self) -> None:
+        """Verify openminion 0.1.27 deduplicates identical @tool handlers on nested same-thread runs."""
         with tempfile.TemporaryDirectory() as td:
             p = Path(td)
             cfg, _ = build_runtime_config(state_dir=p, provider="openai", api_key="k")
@@ -365,40 +368,44 @@ class TestRepoTriageSentinel(unittest.TestCase):
                 with rt.tools.temporary_registration_scope(), ExitStack() as risk_scope:
                     reg_tools, reg_profiles = parent._register_tools_for_run(rt.tools, risk_scope)
                     try:
-                        with self.assertRaises(ToolRuntimeError) as ctx:
-                            peer.run("scan")
-                        self.assertIn("already registered", str(ctx.exception).lower())
+                        res = peer.run("scan")
+                        self.assertIn("scan", res.text.lower())
                     finally:
                         parent._unregister_tools(rt.tools, reg_tools, reg_profiles)
             finally:
                 rt.close()
 
-    def test_repro_programmatic_from_config_missing_default_channel_bug(self) -> None:
-        """Repro Finding #4 (A-Tier): APIRuntime.from_config crashes on turn 1 when default_channel is omitted."""
+    def test_verify_pr864_programmatic_from_config_default_channel_console(self) -> None:
+        """Verify our merged upstream PR #864 (v0.1.25–0.1.27): APIRuntime.from_config defaults channel to 'console'."""
         with tempfile.TemporaryDirectory() as td:
             p = Path(td)
-            bad_cfg = OpenMinionConfig.from_dict(
+            cfg = OpenMinionConfig.from_dict(
                 {"agents": {"openminion": {"provider": "echo"}}}
             )
-            rt = APIRuntime.from_config(config=bad_cfg, home_root=p, data_root=p)
+            self.assertEqual(cfg.agents["openminion"].default_channel, "console")
+            rt = APIRuntime.from_config(config=cfg, home_root=p, data_root=p)
             try:
-                ag = Agent(name="broken_channel", instructions="hi", runtime=rt)
-                with self.assertRaises(RuntimeError) as ctx:
-                    ag.run("hello")
-                self.assertIn("invalid_channel", str(ctx.exception))
+                res = Agent(name="default_console_channel", instructions="hi", runtime=rt).run("hello")
+                self.assertIn("hello", res.text.lower())
             finally:
                 rt.close()
 
-            # Explicitly passing default_channel="console" (as build_runtime_config does) succeeds.
-            good_cfg = OpenMinionConfig.from_dict(
-                {"agents": {"openminion": {"provider": "echo", "default_channel": "console"}}}
+    def test_gemini_provider_preset_config_wiring(self) -> None:
+        """Verify Gemini OpenAI-compatible provider preset wires GEMINI_API_KEY env and endpoint without leaking secrets."""
+        with tempfile.TemporaryDirectory() as td:
+            cfg, timeout = build_runtime_config(
+                state_dir=Path(td),
+                provider="gemini",
             )
-            rt2 = APIRuntime.from_config(config=good_cfg, home_root=p / "ok", data_root=p / "ok")
-            try:
-                res = Agent(name="ok_channel", instructions="hi", runtime=rt2).run("hello")
-                self.assertIn("hello", res.text.lower())
-            finally:
-                rt2.close()
+            self.assertEqual(timeout, 180)
+            self.assertEqual(cfg.agents["openminion"].provider, "openai")
+            self.assertEqual(cfg.agents["openminion"].default_channel, "console")
+            prov = cfg.providers.openai
+            self.assertEqual(prov.model, "gemini-2.5-flash")
+            self.assertEqual(
+                prov.base_url, "https://generativelanguage.googleapis.com/v1beta/openai/"
+            )
+            self.assertEqual(prov.api_key_env, "GEMINI_API_KEY")
 
     def test_direct_tools_binary_skip_and_prose_wrapped_json_recovery(self) -> None:
         """Verify direct tool outputs, binary null-byte skipping, specialist audit, and JSON recovery."""
@@ -443,8 +450,11 @@ class TestRepoTriageSentinel(unittest.TestCase):
         with self.assertRaises(AgentOutputValidationError):
             agent._coerce_output("Not JSON at all")
 
-    def test_openminion_doctor_cli_json_and_windows_checks(self) -> None:
-        """Verify openminion doctor --json diagnostics including Finding #5 Windows warnings."""
+    def test_openminion_doctor_cli_json_and_pr863_windows_fix(self) -> None:
+        """Verify openminion doctor --json diagnostics and our merged PR #863 Windows guard."""
+        from unittest.mock import patch
+        from openminion.modules.policy.diagnostics.security import _permission_finding
+
         with tempfile.TemporaryDirectory() as td:
             cfg = Path(td) / "config.json"
             subprocess.run(
@@ -487,16 +497,16 @@ class TestRepoTriageSentinel(unittest.TestCase):
             checks_by_id = {c["id"]: c for c in payload["checks"]}
             self.assertIn("identity.bundle", checks_by_id)
             self.assertEqual(checks_by_id["identity.bundle"]["status"], "warn")
-            if os.name == "nt":
-                # Finding #5: Windows synthesizes 0o666/0o777 st_mode, triggering 3 bogus warnings.
-                self.assertEqual(
-                    checks_by_id["security.filesystem.config_permissions"]["status"],
-                    "warn",
+            # Verify PR #863 (merged in v0.1.25–0.1.27): Windows skips POSIX S_IWOTH false positives.
+            with patch("openminion.modules.policy.diagnostics.security.os.name", "nt"):
+                win_check = _permission_finding(
+                    check_id="security.filesystem.config_permissions",
+                    path=cfg,
+                    missing_message="Config file not found",
                 )
-                self.assertIn(
-                    "world-writable",
-                    checks_by_id["security.filesystem.config_permissions"]["message"].lower(),
-                )
+                self.assertEqual(win_check.severity, "info")
+                self.assertIn("skipped on windows", win_check.message.lower())
+                self.assertNotIn("world-writable", win_check.message.lower())
 
 
 if __name__ == "__main__":

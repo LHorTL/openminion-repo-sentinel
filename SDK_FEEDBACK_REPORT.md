@@ -1,7 +1,7 @@
-# OpenMinion 0.1.24 Developer Field Report & Verified Patch Suite
+# OpenMinion 0.1.24–0.1.27 Developer Field Report & Verified Patch Suite
 
-Submitted alongside **RepoTriageSentinel** for **Cortensor Hackathon #5**.
-Every finding below was empirically reproduced against unmodified **`openminion==0.1.24`** installed from PyPI into an isolated `.venv` on **Windows 11 (Python 3.13)**, cross-checked line-by-line against `site-packages/openminion/`, backed by automated regression tests in [`tests/test_sentinel.py`](./tests/test_sentinel.py), and paired with ready-to-apply unified patches in [`patches/`](./patches/README.md).
+Submitted alongside **RepoTriageSentinel v2.0.0** for **Cortensor Hackathon #5**.
+Findings #1–#7 were isolated against unmodified **`openminion==0.1.24`**, paired with ready-to-apply patches in [`patches/`](./patches/README.md), and resulted in **3 MERGED upstream PRs (`#862`, `#863`, `#864`) shipped on PyPI in `v0.1.25–0.1.27`**. Section 3 documents our **`openminion==0.1.27`** upgrade verification (all `12/12` tests passing + live `gemini-2.5-flash` run in [`examples/live_run_0_1_27/`](./examples/live_run_0_1_27/README.md)) and 3 new `0.1.27` runtime findings.
 
 ---
 
@@ -57,7 +57,7 @@ Every finding below was empirically reproduced against unmodified **`openminion=
   ```text
   [] {'tool_call_source': 'none', 'tool_call_native_call_count': 0, 'tool_call_attempted_fallback_sources': [], 'tool_call_skipped_fallback_sources': ['choice.text']}
   ```
-- **Ready-to-Apply Patch & Live Upstream PR**: [`patches/0001-cortensor-enable-fallback-tool-calls-and-http-reuse.patch`](./patches/0001-cortensor-enable-fallback-tool-calls-and-http-reuse.patch) — **Submitted upstream: [OpenMinion/openminion#862](https://github.com/openminion/openminion/pull/862)** (`Source accepted` by `@wireindevice`, `18/18` CI green, red-first proof + 4 unit tests + `169 passed` on `dev`).
+- **Ready-to-Apply Patch & MERGED Upstream PR**: [`patches/0001-cortensor-enable-fallback-tool-calls-and-http-reuse.patch`](./patches/0001-cortensor-enable-fallback-tool-calls-and-http-reuse.patch) — **MERGED upstream: [OpenMinion/openminion#862](https://github.com/openminion/openminion/pull/862)** (merge commit `836ecccb` on `2026-11-30`, shipped to PyPI in **`v0.1.25–0.1.27`**, cited in the official `v0.1.25` release notes, verified in `tests/test_sentinel.py::test_verify_pr862_cortensor_provider_fallback_tool_call_fix`).
 
 ---
 
@@ -94,7 +94,7 @@ Every finding below was empirically reproduced against unmodified **`openminion=
   RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
   ```
   (Reproduced automatically in `tests/test_sentinel.py::test_repro_programmatic_from_config_missing_default_channel_bug`.)
-- **Ready-to-Apply Patch & Live Upstream PR**: [`patches/0004-config-default-channel-and-wheel-doc-url.patch`](./patches/0004-config-default-channel-and-wheel-doc-url.patch) — **Submitted upstream (`default_channel="console"`): [OpenMinion/openminion#864](https://github.com/openminion/openminion/pull/864)** (`Source accepted` by `@wireindevice`, `18/18` CI green, red-first proof + 2 regression tests + `85 passed` on `dev`).
+- **Ready-to-Apply Patch & MERGED Upstream PR**: [`patches/0004-config-default-channel-and-wheel-doc-url.patch`](./patches/0004-config-default-channel-and-wheel-doc-url.patch) — **MERGED upstream (`default_channel="console"`): [OpenMinion/openminion#864](https://github.com/openminion/openminion/pull/864)** (merge commit `13ba201c` on `2026-11-28`, shipped to PyPI in **`v0.1.25–0.1.27`**, verified in `tests/test_sentinel.py::test_verify_pr864_programmatic_from_config_default_channel_console`).
 
 ---
 
@@ -105,7 +105,7 @@ Every finding below was empirically reproduced against unmodified **`openminion=
 - **Actual Result on Windows 11** (verified on fresh `openminion config init` followed by `openminion doctor --json` — exit code `0`, `summary.ok=True`, `warn=6`):
   1. **3 Windows false positives**: `security.filesystem.config_permissions` (`0o666`), `security.filesystem.storage_permissions` (`0o777`), and `security.filesystem.memory_permissions` (`0o777`) all fire `"Path is world-writable"` with remediation `"Restrict permissions (for example chmod 750 on dirs, 640 on files)."` because CPython on Windows synthesizes `st_mode` from the DOS read-only bit, never NTFS ACLs.
   2. **Fresh identity warning**: `identity.bundle` immediately emits `status="warn"` (`"Identity profile is missing in IdentityCtl for agent 'openminion'."`) with `details.bundle_diagnostics.errors: ["identity bundle root not found: ..."]` even right after `openminion config init`.
-- **Ready-to-Apply Patch & Live Upstream PR**: [`patches/0003-policy-windows-skip-posix-world-writable-check.patch`](./patches/0003-policy-windows-skip-posix-world-writable-check.patch) — **Submitted upstream: [OpenMinion/openminion#863](https://github.com/openminion/openminion/pull/863)** (`Source accepted` by `@wireindevice`, `18/18` CI green, red-first proof + 3 cross-platform unit tests + `48 passed` on `dev`).
+- **Ready-to-Apply Patch & MERGED Upstream PR**: [`patches/0003-policy-windows-skip-posix-world-writable-check.patch`](./patches/0003-policy-windows-skip-posix-world-writable-check.patch) — **MERGED upstream: [OpenMinion/openminion#863](https://github.com/openminion/openminion/pull/863)** (merge commit `4b701c32` on `2026-11-29`, shipped to PyPI in **`v0.1.25–0.1.27`**, verified in `tests/test_sentinel.py::test_openminion_doctor_cli_json_and_pr863_windows_fix`).
 
 ---
 
@@ -128,4 +128,25 @@ Every finding below was empirically reproduced against unmodified **`openminion=
 - **Source Locations**:
   - 7 references to `docs/reference/config-shape-migration-2026.md`: `base/config/core.py:348,401`, `base/config/parser/payload.py:65`, `base/config/parser/profiles.py:71`, `base/config/parser/runtime.py:101,107,113` (not packaged inside the PyPI wheel — 0 matching files in `site-packages/`).
   - `cli/commands/config.py:189,566` (`config import` parses YAML via `yaml.safe_load`) vs `base/config/io.py:59-61` (`APIRuntime.from_config_path` parses JSON only and raises `ConfigError: Invalid JSON config`).
-- **Ready-to-Apply Patch**: [`patches/0004-config-default-channel-and-wheel-doc-url.patch`](./patches/0004-config-default-channel-and-wheel-doc-url.patch) (replaces all 7 dead wheel-relative doc references with `https://www.openminion.com/docs/`; note upstream [PR #864](https://github.com/openminion/openminion/pull/864) isolates the `default_channel="console"` fix cleanly without altering the 5 existing `test_config_shape_resolution.py` migration-path assertions).
+- **Ready-to-Apply Patch**: [`patches/0004-config-default-channel-and-wheel-doc-url.patch`](./patches/0004-config-default-channel-and-wheel-doc-url.patch) (replaces all 7 dead wheel-relative doc references with `https://www.openminion.com/docs/`; note merged upstream [PR #864](https://github.com/openminion/openminion/pull/864) isolated the `default_channel="console"` fix cleanly without altering existing migration-path assertions).
+
+---
+
+## 3. `openminion==0.1.27` Upgrade Verification & Live-Model Findings (`2026-12-17`)
+
+Upgrading from `0.1.24` to PyPI **`openminion==0.1.27`** confirmed that all 3 of our merged PRs (`#862`, `#863`, `#864`) plus upstream same-thread `@tool` deduplication (`Agent._register_tools_for_run`) now pass cleanly. Live testing with `gemini-2.5-flash` (`20` HTTP 200 requests, `27s`, see [`examples/live_run_0_1_27/`](./examples/live_run_0_1_27/README.md)) also surfaced 3 new `0.1.27` SDK observations:
+
+### Finding #8 [A-Tier / `0.1.27` Closure Judge + Typed Output] — Raw JSON Replies in `ClosureJudgment.final_answer` Trigger Tool-Arg Double-Decoding
+- **Observed Behavior**: When `Agent(..., output_type=BaseModel)` asks a real LLM to return a raw JSON object (`{"repo_name": ...}`), OpenMinion `0.1.27`'s `ClosureJudgment` calls `submit_output(final_answer='{"repo_name": ...}')`. The OpenAI tool-argument parser recursively parses string values starting with `{` into Python `dict`s, causing `ClosureJudgment.final_answer: str | None` validation to fail with `RuntimeError("LLM did not return structured output")` and terminating the turn as `openminion: [act] closure judgment unavailable; turn marked unverified and stopped`.
+- **Workaround in `RepoTriageSentinel`**: Prefix structured replies with a plain tag line (`TRIAGE_JSON:\n{...}`) so `final_answer` stays a `str` through `ClosureJudgment`, while `Agent._coerce_output()` cleanly extracts the `{...}` object via `_extract_json_object()`.
+- **Suggested Fix**: Preserve raw `str` types for `submit_output` properties typed as `string` in the schema instead of recursively `json.loads()`-ing string values, or pass `output_type` metadata to the closure judge.
+
+### Finding #9 [A-Tier / `0.1.27` Handoff Payload Depth] — Session Event Depth Cap (`event_writes.py:29`) Truncates Nested Handoff Fields
+- **Source Location**: `openminion/modules/session/storage/event_writes.py:28-30` (`if depth >= 6: return "[TRUNCATED]"`).
+- **Observed Behavior**: Because a `Handoff` delegate wraps its typed Pydantic output as `outputs -> data -> output -> dependency_risks -> [0] -> severity`, leaf values at depth `6` inside nested lists of models are silently rewritten to `"[TRUNCATED]"`, causing downstream `Literal["LOW", "MEDIUM", "HIGH"]` coercion failures if read from `data.output`.
+- **Suggested Fix**: Raise the structured tool-result depth bound (or serialize `Handoff` `data.output` cleanly) so typed Pydantic peer models survive session event projection intact.
+
+### Finding #10 [B-Tier / `0.1.27` Structured Output DX] — `Agent._build_payload()` Does Not Inject `output_type.model_json_schema()`
+- **Source Location**: `openminion/api/agent.py` (`Agent._build_payload`).
+- **Observed Behavior**: Passing `output_type=ReleaseTriageReport` validates the final reply in `_coerce_output()`, but does not append field names or JSON schema rules to `override_system_prompt`. Real LLMs guess field types (for example, returning a prose string for `dependency_risks: list[DependencyRisk]`) unless the caller embeds explicit schema guidance in the prompt.
+- **Suggested Fix**: Optionally inject a concise JSON schema block (or `response_format` when supported) whenever `output_type` is a Pydantic `BaseModel`.
